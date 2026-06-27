@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Wizqyna - Mobile Kas Pangsit</title>
+    <style>
+        :root {
+            --primary: #d32f2f; /* Merah Cabai */
+            --primary-dark: #9a0007;
+            --accent: #f57c00; /* Oranye Api */
+            --success: #388e3c; /* Hijau */
+            --dark: #1a1a1a;
+            --light: #fff5f5;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            padding: 12px;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        /* --- HEADER RAMAH HP --- */
+        header {
+            margin-bottom: 15px;
+            text-align: center;
+            background: linear-gradient(135deg, var(--dark) 0%, var(--primary-dark) 100%);
+            padding: 18px 10px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        header h1 {
+            color: #ffffff;
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-shadow: 1px 1px 3px rgba(245, 124, 0, 0.8);
+        }
+
+        header p {
+            color: #ffb74d;
+            font-size: 0.85rem;
+            margin-top: 4px;
+            font-weight: bold;
+        }
+
+        /* --- DASHBOARD VERTIKAL / RESPONSIF --- */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr; /* Default satu kolom di HP */
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        /* Jika layar agak lebar (tablet/landscape), bagi jadi 3 kolom */
+        @media (min-width: 480px) {
+            .dashboard {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .card {
+            background: #fff;
+            padding: 12px 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+            border-left: 4px solid var(--accent);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .card.card-pemasukan { border-left-color: var(--success); }
+        .card.card-pengeluaran { border-left-color: var(--primary); }
+
+        .card h3 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #757575;
+            margin-bottom: 2px;
+        }
+
+        .card p {
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        #txt-pemasukan { color: var(--success); }
+        #txt-pengeluaran { color: var(--primary); }
+        #txt-saldo { color: var(--accent); }
+
+        /* --- KONTEN UTAMA --- */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr; /* Menumpuk ke bawah di HP */
+            gap: 15px;
+        }
+
+        .section-box {
+            background: #fff;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border-top: 3px solid var(--dark);
+        }
+
+        .section-box.box-pemasukan { border-top-color: var(--success); }
+        .section-box.box-pengeluaran { border-top-color: var(--primary); }
+
+        .section-box h2 {
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            color: var(--dark);
+        }
+
+        /* --- FORM NYAMAN DI JARI --- */
+        .form-group {
+            margin-bottom: 10px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-bottom: 4px;
+            color: #424242;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px; /* Lebih tebal agar mudah diketik di HP */
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus {
+            border-color: var(--accent);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            cursor: pointer;
+            color: white;
+            margin-top: 5px;
+        }
+
+        .btn-success { background-color: var(--success); }
+        .btn-danger { background-color: var(--primary); }
+        
+        /* Tombol konfirmasi dibuat agak besar agar pas dengan ukuran jempol */
+        .btn-konfirmasi {
+            padding: 8px 14px;
+            font-size: 0.8rem;
+            background-color: var(--accent);
+            width: auto;
+            border-radius: 6px;
+            margin-top: 0;
+            display: inline-block;
+        }
+
+        /* --- TABEL KHUSUS HP (BISA DI-SCROLL KE SAMPING JIKA LAYAR KEKECILAN) --- */
+        .table-container {
+            margin-top: 15px;
+            overflow-x: auto; /* Kunci utama agar tabel tidak merusak layout HP */
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            text-align: left;
+            white-space: nowrap; /* Mencegah teks terpotong ke bawah */
+        }
+
+        th, td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #ededed;
+        }
+
+        th {
+            background-color: #f5f5f5;
+            font-weight: bold;
+        }
+
+        .status {
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .status.pending {
+            background-color: #fff3e0;
+            color: #e65100;
+        }
+
+        .status.lunas {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>WIZQYNA</h1>
+        <p>🌶️ Kas Pangsit Pedas Mobile 🌶️</p>
+    </header>
+
+    <div class="dashboard">
+        <div class="card card-pemasukan">
+            <h3>Pemasukan (Lunas)</h3>
+            <p id="txt-pemasukan">Rp 0</p>
+        </div>
+        <div class="card card-pengeluaran">
+            <h3>Total Pengeluaran</h3>
+            <p id="txt-pengeluaran">Rp 0</p>
+        </div>
+        <div class="card">
+            <h3>Sisa Saldo Kas</h3>
+            <p id="txt-saldo">Rp 0</p>
+        </div>
+    </div>
+
+    <div class="main-content">
+        
+        <div class="section-box box-pemasukan">
+            <h2>💰 Pesanan Baru</h2>
+            <form id="form-pesanan" onsubmit="tambahPesanan(event)">
+                <div class="form-group">
+                    <label>Nama Pembeli Pangsit</label>
+                    <input type="text" id="pembeli" placeholder="Nama Pelanggan" required>
+                </div>
+                <div class="form-group">
+                    <label>Total Harga (Rp)</label>
+                    <input type="number" id="nominal-masuk" placeholder="Contoh: 25000" required>
+                </div>
+                <button type="submit" class="btn-success">Tambah Pesanan</button>
+            </form>
+
+            <div class="table-container">
+                <table id="tbl-pesanan">
+                    <thead>
+                        <tr>
+                            <th>Pembeli</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th class="text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="section-box box-pengeluaran">
+            <h2>🔥 Catat Belanja</h2>
+            <form id="form-pengeluaran" onsubmit="tambahPengeluaran(event)">
+                <div class="form-group">
+                    <label>Keperluan Belanja</label>
+                    <input type="text" id="keperluan" placeholder="Contoh: Cabai / Kulit" required>
+                </div>
+                <div class="form-group">
+                    <label>Nominal (Rp)</label>
+                    <input type="number" id="nominal-keluar" placeholder="Contoh: 50000" required>
+                </div>
+                <button type="submit" class="btn-danger">Catat Belanja</button>
+            </form>
+
+            <div class="table-container">
+                <table id="tbl-pengeluaran">
+                    <thead>
+                        <tr>
+                            <th>Keperluan</th>
+                            <th>Nominal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    let dataBisnis = JSON.parse(localStorage.getItem('dataBisnisWizqynaMobile')) || {
+        pesanan: [],
+        pengeluaran: []
+    };
+
+    function simpanData() {
+        localStorage.setItem('dataBisnisWizqynaMobile', JSON.stringify(dataBisnis));
+        renderUI();
+    }
+
+    function formatRupiah(angka) {
+        return "Rp " + angka.toLocaleString('id-ID');
+    }
+
+    function tambahPesanan(e) {
+        e.preventDefault();
+        const pembeli = document.getElementById('pembeli').value;
+        const nominal = parseInt(document.getElementById('nominal-masuk').value);
+
+        dataBisnis.pesanan.push({
+            id: Date.now(),
+            pembeli: pembeli,
+            nominal: nominal,
+            status: 'Pending'
+        });
+
+        document.getElementById('form-pesanan').reset();
+        simpanData();
+    }
+
+    function konfirmasiPembayaran(id) {
+        const index = dataBisnis.pesanan.findIndex(item => item.id === id);
+        if (index !== -1) {
+            dataBisnis.pesanan[index].status = 'Lunas';
+            simpanData();
+        }
+    }
+
+    function tambahPengeluaran(e) {
+        e.preventDefault();
+        const keperluan = document.getElementById('keperluan').value;
+        const nominal = parseInt(document.getElementById('nominal-keluar').value);
+
+        dataBisnis.pengeluaran.push({
+            keperluan: keperluan,
+            nominal: nominal
+        });
+
+        document.getElementById('form-pengeluaran').reset();
+        simpanData();
+    }
+
+    function renderUI() {
+        let totalPemasukan = 0;
+        let totalPengeluaran = 0;
+
+        const tbodyPesanan = document.querySelector('#tbl-pesanan tbody');
+        tbodyPesanan.innerHTML = '';
+        
+        dataBisnis.pesanan.forEach(item => {
+            if(item.status === 'Lunas') {
+                totalPemasukan += item.nominal;
+            }
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${item.pembeli}</strong></td>
+                <td>${formatRupiah(item.nominal)}</td>
+                <td><span class="status ${item.status.toLowerCase()}">${item.status}</span></td>
+                <td class="text-center">
+                    ${item.status === 'Pending' ? `<button class="btn-konfirmasi" onclick="konfirmasiPembayaran(${item.id})">✔ Lunas</button>` : '🔥'}
+                </td>
+            `;
+            tbodyPesanan.appendChild(tr);
+        });
+
+        const tbodyPengeluaran = document.querySelector('#tbl-pengeluaran tbody');
+        tbodyPengeluaran.innerHTML = '';
+
+        dataBisnis.pengeluaran.forEach(item => {
+            totalPengeluaran += item.nominal;
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${item.keperluan}</td>
+                <td>${formatRupiah(item.nominal)}</td>
+            `;
+            tbodyPengeluaran.appendChild(tr);
+        });
+
+        document.getElementById('txt-pemasukan').innerText = formatRupiah(totalPemasukan);
+        document.getElementById('txt-pengeluaran').innerText = formatRupiah(totalPengeluaran);
+        document.getElementById('txt-saldo').innerText = formatRupiah(totalPemasukan - totalPengeluaran);
+    }
+
+    renderUI();
+</script>
+
+</body>
+</html>
